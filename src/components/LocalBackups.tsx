@@ -23,7 +23,9 @@ function summary(profile: LocalProfile) {
   ].join(' · ')
 }
 
-export default function LocalBackups({ uid }: { uid?: string }) {
+type Props = { uid?: string, profile?: LocalProfile, onChange?: () => Promise<void> }
+
+export default function LocalBackups({ uid, profile, onChange }: Props) {
   const [current, setCurrent] = useState<Snapshot | null>()
   const [preview, setPreview] = useState<Preview>()
   const [message, setMessage] = useState('')
@@ -45,12 +47,13 @@ export default function LocalBackups({ uid }: { uid?: string }) {
 
   useEffect(() => {
     let active = true
-    void run(async () => {
-      const result = await localDatabase().read()
+    void Promise.resolve().then(() => localDatabase().read()).then(result => {
       if (active) setCurrent(result)
+    }).catch(() => {
+      if (active) setError('Impossible de lire les données du navigateur.')
     })
     return () => { active = false }
-  }, [])
+  }, [profile])
 
   async function download() {
     if (!current) return
@@ -77,8 +80,8 @@ export default function LocalBackups({ uid }: { uid?: string }) {
 
   const needsExport = current != null && current.exportedRevision !== current.revision
   return <section className="local-backups" aria-label="Sauvegarde locale">
-    <h2>Ma copie locale</h2>
-    <p>Cette copie reste séparée de ton compte. Les leçons en cours utilisent encore le serveur.</p>
+    <h2>Mes données</h2>
+    <p>{uid ? 'Cette copie reste séparée de ton compte.' : 'Ta progression est enregistrée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.'}</p>
     <p>Un seul profil est partagé par les personnes qui utilisent ce navigateur sur ce site. Effacer les données du site ou fermer une fenêtre privée peut supprimer la copie. Garde ton fichier en lieu sûr.</p>
     {current === undefined && !error && <p>Ouverture du stockage…</p>}
     {current === null && <p>Aucune copie sur cet appareil.</p>}
@@ -115,6 +118,7 @@ export default function LocalBackups({ uid }: { uid?: string }) {
         <button disabled={needsExport} onClick={() => void run(async () => {
           setCurrent(await localDatabase().restore(preview.profile, current?.revision ?? null))
           setPreview(undefined)
+          await onChange?.()
           setMessage('Copie enregistrée dans ce navigateur.')
         })}>{current ? 'Confirmer le remplacement' : 'Enregistrer la copie locale'}</button>
         <button onClick={() => setPreview(undefined)}>Annuler</button>
@@ -123,10 +127,11 @@ export default function LocalBackups({ uid }: { uid?: string }) {
     {current && !preview && <fieldset disabled={busy || needsExport}>
       <legend>Réinitialisation après export</legend>
       {!reset ? <button onClick={() => setReset(true)}>Réinitialiser la copie locale</button> : <>
-        <p>Effacer définitivement cette copie du navigateur ? Ton compte et les anciens caches restent intacts.</p>
+        <p>Effacer définitivement cette copie du navigateur ? Les fichiers déjà téléchargés restent intacts.</p>
         <button onClick={() => void run(async () => {
           setCurrent(await localDatabase().reset(current.revision))
           setReset(false)
+          await onChange?.()
           setMessage('Copie locale effacée.')
         })}>Confirmer l’effacement local</button>
         <button onClick={() => setReset(false)}>Annuler</button>

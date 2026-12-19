@@ -2,7 +2,7 @@ import { appHref } from '../navigation/browser'
 import { useRef, useState } from 'react'
 import type { Lesson } from '../types/lesson'
 import type { Challenge } from '../types/challenge'
-import { useProgress } from '../progress/ProgressProvider'
+import { useLocalProgress } from '../progress/LocalProgressProvider'
 import LessonView from './LessonView'
 import WorkshopBackground from './WorkshopBackground'
 import Memo from './Memo'
@@ -10,7 +10,7 @@ import LessonText, { InlineLessonText } from './LessonText'
 import { catalogCards } from '../data/catalog'
 
 function LessonReplay({ lesson, returnChallenge }: { lesson: Lesson, returnChallenge?: Challenge }) {
-  const { progress } = useProgress()
+  const { progress } = useLocalProgress()
   const access = Object.hasOwn(progress.completedLessons, lesson.id) ? 'allowed' : 'locked'
   const [finished, setFinished] = useState(false)
   const [beat, setBeat] = useState(0)

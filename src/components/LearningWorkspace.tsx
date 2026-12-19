@@ -7,35 +7,26 @@ import Dashboard from './Dashboard'
 import CoursesPage from './CoursesPage'
 import LibraryPage from './LibraryPage'
 import ProfilePage from './ProfilePage'
-import PremiumPage from './PremiumPage'
-import WorldRanking from './WorldRanking'
-import LandingPage from './LandingPage'
-import EnterpriseOfferPage from './EnterpriseOfferPage'
-import ReportsPage from '../reports/ReportsPage'
-import AdminPage from './AdminPage'
 import LessonReplay from './LessonReplay'
 import ChallengesPage from './ChallengesPage'
 import ChallengeView from './ChallengeView'
 import { ChallengeProvider } from '../challenges/ChallengeProvider'
-import { challenges } from '../data/challenges'
-import { ChallengeAccessGate } from '../challenges/ChallengeAccessGate'
+import { localChallenges as challenges } from '../data/challenges'
 import { revisionChallenge } from '../challenges/remediation'
-import AccountBar from './AccountBar'
-import { useProgress } from '../progress/ProgressProvider'
 import { LearningPreferenceProvider, useLearningPreference } from '../progress/learningPreference'
 import { catalogCards, catalogCourses, catalogLessons } from '../data/catalog'
 import '../catalog.css'
 import '../navigation.css'
 
 function LearningWorkspace() {
-  const account = useProgress()
-  return <LearningPreferenceProvider><Pages key={`${account.user?.uid}-${account.revision}`} /></LearningPreferenceProvider>
+  return <LearningPreferenceProvider><Pages /></LearningPreferenceProvider>
 }
 
 export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   const [route, setRoute] = useState(() => initialRoute ?? currentRoute())
   const [navigation, setNavigation] = useState(0)
-  const path = route.split('?')[0].replace(/\/+$/, '') || '/'
+  const requested = route.split('?')[0].replace(/\/+$/, '') || '/'
+  const path = requested === '/discover' || requested === '/login' ? '/' : requested
   const start = new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?') + 1) : '').get('start')
   const initialAction = start === 'lesson' || start === 'cards' ? start : undefined
   const { activeCourseId } = useLearningPreference()
@@ -47,10 +38,14 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   const immersive = Boolean(lesson) || path === '/today' || path === '/reviews'
   const previousRoute = useRef(route)
   useEffect(() => {
-    const title = lesson?.title ?? (path === '/business' ? 'MemStack Entreprise' : path === '/discover' ? 'Découvrir MemStack' : path === '/reports' ? 'Mes signalements' : (path === '/admin' || path === '/admin/ai') ? 'Administration' : path === '/challenges' ? 'Défis' : challengeId ? challenges.find(challenge => challenge.id === challengeId)?.title : path === '/courses' ? 'Parcours' : courseId ? catalogCourses.find(course => course.id === courseId)?.title : path === '/library' ? 'Bibliothèque' : path === '/ranking' ? 'Classement mondial' : path === '/premium' ? 'Premium' : path === '/profile' ? 'Mon compte' : path === '/reviews' ? 'Révisions' : path === '/' || path === '/today' ? 'Aujourd’hui' : 'Page introuvable')
+    const titles: Record<string, string> = {
+      '/': 'Aujourd’hui', '/today': 'Aujourd’hui', '/courses': 'Parcours', '/challenges': 'Défis',
+      '/profile': 'Mon profil', '/library': 'Bibliothèque', '/reviews': 'Révisions',
+    }
+    const title = lesson?.title ?? (challengeId ? challenges.find(challenge => challenge.id === challengeId)?.title
+      : courseId ? catalogCourses.find(item => item.id === courseId)?.title : titles[path])
     document.title = `${title ?? 'Page introuvable'} · MemStack`
     if (previousRoute.current !== route) {
-      document.querySelector('.account-menu')?.removeAttribute('open')
       document.getElementById('main-content')?.focus({ preventScroll: true })
       previousRoute.current = route
     }
@@ -89,27 +84,20 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   ]
   let page
   if (path === '/') page = <Dashboard />
-  else if (path === '/discover') page = <LandingPage connected embedded />
-  else if (path === '/business') page = <EnterpriseOfferPage connected embedded />
   else if (path === '/courses' || courseId !== undefined) page = <CoursesPage key={courseId ?? 'all'} courseId={courseId} />
   else if (path === '/library') page = <LibraryPage />
   else if (path === '/profile') page = <ProfilePage />
-  else if (path === '/premium') page = <PremiumPage />
-  else if (path === '/ranking') page = <main className="dashboard"><h1>Un jour de plus, ensemble.</h1><p>Le classement mondial des séries quotidiennes.</p><WorldRanking editable /><a className="text-link" href={appHref('/')}>Retour à mon atelier →</a></main>
-  else if (path === '/reports') page = <ReportsPage />
-  else if (path === '/admin' || path === '/admin/ai') page = <AdminPage />
-  else if (path === '/challenges' || challengeId !== undefined) page = <ChallengeAccessGate><ChallengeProvider>{challengeId !== undefined ? <ChallengeView key={challengeId} challengeId={challengeId} /> : <ChallengesPage />}</ChallengeProvider></ChallengeAccessGate>
+  else if (path === '/challenges' || challengeId !== undefined) page = <ChallengeProvider>{challengeId !== undefined ? <ChallengeView key={challengeId} challengeId={challengeId} /> : <ChallengesPage />}</ChallengeProvider>
   else if (lesson) page = <LessonReplay key={lesson.id} lesson={lesson} returnChallenge={returnChallenge} />
   else if (path === '/today' || path === '/reviews') page = <main className="app-shell"><TodaySession key={`${course.id}-${path}-${navigation}`} course={course} lessons={catalogLessons} cards={catalogCards} mode={path === '/reviews' ? 'reviews' : 'today'} initialAction={initialAction} onSessionRoute={setRoute} /></main>
   else page = <main className="dashboard"><p className="lesson-category">Page introuvable</p><h1>Ce chemin reste à tracer.</h1><a className="dashboard-cta" href={appHref('/')}>Retour à l’atelier</a></main>
   return <div className="learning-app" data-immersive={immersive} onClick={navigate}>
     <a className="skip-link" href="#main-content">Aller au contenu</a>
     <header className="site-header">
-      <a className="brand" href={appHref('/discover')} aria-label="Découvrir MemStack">memstack<span> / l’atelier</span></a>
+      <a className="brand" href={appHref('/')} aria-label="Accueil MemStack">memstack<span> / l’atelier</span></a>
       {immersive && <a className="mobile-session-exit" href={appHref(lesson ? '/library' : '/')}><span aria-hidden="true">←</span> Quitter la session</a>}
       <nav aria-label="Navigation principale">{links.map((link) => <a key={link.href} href={appHref(link.href)} aria-current={link.current ? 'page' : undefined}><link.icon className="navigation-icon" aria-hidden="true" strokeWidth={1.7} /><span>{link.label}</span></a>)}</nav>
-      <a className="header-premium" href={appHref('/premium')} aria-current={path === '/premium' ? 'page' : undefined}>Premium <span aria-hidden="true">✦</span></a>
-      <AccountBar />
+      <a className="header-profile" href={appHref('/profile')} aria-current={path === '/profile' ? 'page' : undefined}>Mon profil</a>
     </header>
     <div id="main-content" className="page-content" tabIndex={-1} key={`${path}-${navigation}`}>{page}</div>
   </div>

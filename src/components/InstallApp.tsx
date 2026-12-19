@@ -60,7 +60,7 @@ function InstallApp() {
         <li>Ouvre le menu du navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</li>
         <li>Confirme l’ajout pour retrouver l’icône MemStack.</li>
       </>}</ol>
-      <p>Une connexion Internet et ton compte Google restent nécessaires. À la première ouverture de l’application installée, une reconnexion peut être demandée.</p>
+      <p>Une connexion reste nécessaire pour charger l’application. Exporte ta progression avant l’installation si tu veux la retrouver dans un autre navigateur.</p>
     </details>
     {message && <p role="status">{message}</p>}
   </section>

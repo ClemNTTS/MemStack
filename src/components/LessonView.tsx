@@ -8,9 +8,6 @@ import ChatBubble from './ChatBubble'
 import LessonText, { InlineLessonText } from './LessonText'
 import { useMessageSound } from '../lesson/useMessageSound'
 import { useLessonScroll } from '../lesson/useLessonScroll'
-import { catalogCards } from '../data/catalog'
-import { lessonReportContext } from '../reports/contentReport'
-import ContentReportButton from './ContentReportButton'
 import './lesson-enhancements.css'
 
 type LessonViewProps = {
@@ -20,24 +17,19 @@ type LessonViewProps = {
   progressLabel: string
   completionLabel?: string
   onShowSummary?: () => void
-  draftKey?: string
+  draft?: string
+  saveDraft?: (raw: string) => Promise<void>
 }
 
-function LessonView({ lesson, onComplete, onMessage, progressLabel, completionLabel = 'Terminer la leçon', onShowSummary, draftKey }: LessonViewProps) {
+function LessonView({ lesson, onComplete, onMessage, progressLabel, completionLabel = 'Terminer la leçon', onShowSummary, draft, saveDraft }: LessonViewProps) {
   const sound = useMessageSound()
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
   const imageDialogRef = useRef<HTMLDialogElement>(null)
   const [expandedImage, setExpandedImage] = useState<Extract<LessonStep, { type: 'image' }> | null>(null)
   const stepsById = useMemo(() => indexLessonSteps(lesson), [lesson])
-  const reportContext = useMemo(() => lessonReportContext(lesson, catalogCards), [lesson])
-  const [history, setHistory] = useState<VisitedStep[]>(() => {
-    try {
-      return restoreLessonHistory(lesson, draftKey ? window.sessionStorage.getItem(draftKey) : null)
-    } catch {
-      return [{ id: lesson.firstStepId }]
-    }
-  })
+  const [history, setHistory] = useState<VisitedStep[]>(() => restoreLessonHistory(lesson, draft ?? null))
+  const [draftError, setDraftError] = useState('')
   const currentVisit = history[history.length - 1]
   const currentStep = stepsById.get(currentVisit.id)!
   const selectedChoice = currentStep.type === 'question'
@@ -50,41 +42,38 @@ function LessonView({ lesson, onComplete, onMessage, progressLabel, completionLa
   const { contentRef, endRef } = useLessonScroll(`${history.length}:${currentVisit.selectedChoiceId ?? ''}`, history.length > 1 || Boolean(currentVisit.selectedChoiceId))
 
   useEffect(() => {
-    if (!draftKey) return
-    try {
-      window.sessionStorage.setItem(draftKey, JSON.stringify({ version: 1, history }))
-    } catch {
-      // A blocked tab cache must not prevent reading the lesson.
-    }
-  }, [draftKey, history])
-
-  useEffect(() => {
     if (expandedImage && !imageDialogRef.current?.open) imageDialogRef.current?.showModal()
   }, [expandedImage])
 
+  async function advance(next: VisitedStep[]) {
+    if (savingRef.current) return
+    savingRef.current = true
+    setSaving(true)
+    setDraftError('')
+    try {
+      if (saveDraft) await saveDraft(JSON.stringify({ version: 1, history: next }))
+      setHistory(next)
+      sound.play()
+      onMessage()
+    } catch (error) {
+      setDraftError(error instanceof Error ? error.message : 'Brouillon non enregistré. Réessaie.')
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
+
   function selectChoice(choiceId: string) {
     if (currentVisit.selectedChoiceId) return
-    sound.play()
-    onMessage()
-    setHistory((previous) => previous.map((visit, index) =>
-      index === previous.length - 1 && !visit.selectedChoiceId
-        ? { ...visit, selectedChoiceId: choiceId }
-        : visit,
-    ))
+    void advance([...history.slice(0, -1), { ...currentVisit, selectedChoiceId: choiceId }])
   }
 
   async function continueLesson() {
     if (!canContinue || savingRef.current) return
-
-    if (nextStepId) {
-      sound.play()
-      onMessage()
-      setHistory((previous) => [...previous, { id: nextStepId }])
-    } else {
-      savingRef.current = true
-      setSaving(true)
-      try { await onComplete() } finally { savingRef.current = false; setSaving(false) }
-    }
+    if (nextStepId) return advance([...history, { id: nextStepId }])
+    savingRef.current = true
+    setSaving(true)
+    try { await onComplete() } finally { savingRef.current = false; setSaving(false) }
   }
 
   return (
@@ -96,13 +85,13 @@ function LessonView({ lesson, onComplete, onMessage, progressLabel, completionLa
           <button className="sound-toggle" type="button" aria-pressed={sound.enabled} onClick={sound.toggle}>
             Son {sound.enabled ? 'activé' : 'désactivé'}
           </button>
-          <ContentReportButton context={reportContext} />
         </div>
         <p className="lesson-category">{lesson.category}</p>
         <p className="course-progress">{progressLabel}</p>
         <h1>{lesson.title}</h1>
         <p className="lesson-duration">Durée estimée : {lesson.estimatedMinutes} min</p>
         <p className="lesson-step-count" role="status">Étape {history.length}</p>
+        {draftError && <p role="alert">{draftError}</p>}
         {sound.unavailable && <p role="status">Le son n’est pas disponible dans ce navigateur.</p>}
       </header>
 
@@ -138,7 +127,7 @@ function LessonView({ lesson, onComplete, onMessage, progressLabel, completionLa
                       className="lesson-choice"
                       type="button"
                       key={choice.id}
-                      disabled={!isCurrent || Boolean(chosen)}
+                      disabled={saving || !isCurrent || Boolean(chosen)}
                       aria-pressed={chosen?.id === choice.id}
                       onClick={() => selectChoice(choice.id)}
                     >

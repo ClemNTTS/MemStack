@@ -5,9 +5,6 @@ import type { ReviewKind } from '../types/progress'
 import type { SessionCard } from '../review/dailyQueue'
 import Memo from './Memo'
 import FlashCard from './FlashCard'
-import { catalogLessons } from '../data/catalog'
-import { cardReportContext } from '../reports/contentReport'
-import ContentReportButton from './ContentReportButton'
 import './cardSessionGuidance.css'
 
 type CardSessionProps = {
@@ -121,7 +118,6 @@ function CardSession({ cards, progress, onRate, progressLabel, onContinueReviews
             </button>
           </div>
           <p className="card-save-status" role="status">{saving ? 'Enregistrement de ta réponse…' : saveFailed ? 'Enregistrement impossible. Ta carte reste ici ; tu peux réessayer.' : '\u00a0'}</p>
-          {!environment && <ContentReportButton context={cardReportContext(currentCard, catalogLessons)} />}
         </article>
       </div>
     </section>

@@ -2,6 +2,8 @@
 
 ## Local migration
 
+For phases 2 and 3 on `codex/local-first`, the active browser entry mounts `LocalProgressProvider` and `LearningWorkspace` directly. Development lessons, reviews and practice v5 run locally without accounts or quotas. Use the IndexedDB transaction queue in `src/progress/localLearning.ts`, preserve historical imports and keep v5 practice independent of server answer keys. The authentication, quota, billing and server submission rules below still apply to the historical connected product and its backend. They do not apply to the local workspace. No deployment or cloud resource changes are part of these phases.
+
 Follow `docs/MIGRATION_LOCALE.md` for the staged move to free, local-only Development learning. During phases 0 and 1, keep backup tooling independent of Firebase and separate from authenticated learning. Validate old and new formats before any replacement, never merge accounts implicitly, and use only synthetic fixtures in Git. The local backup page does not enable guest learning. Existing server, access and billing rules remain in force until the corresponding cutover. Removing cloud resources and deploying require separate owner authorization.
 
 ## Project Structure & Module Organization

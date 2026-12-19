@@ -4,11 +4,11 @@ Suivi au 19 décembre 2026. La branche locale `codex/local-first` part de `main`
 
 ## Essayer la sauvegarde
 
-1. Lancer `npm ci` puis `npm run dev`. Ouvrir [la page locale](http://127.0.0.1:3000/migration.html). Cette entrée Vite de développement fonctionne sans initialiser Firebase. Dans l’application, le même panneau est accessible depuis le profil sous « Mes données et la gestion du compte », puis « Préparer ma sauvegarde locale ».
+1. Lancer `npm ci` puis `npm run dev`. Ouvrir [la page locale](http://127.0.0.1:3000/migration.html). Cette entrée Vite de développement fonctionne sans initialiser Firebase. Dans l’application locale, ouvrir « Mon profil » puis « Mes données ».
 2. Pour une répétition, utiliser [l’export fictif](../tests/fixtures/local-migration.json) sur une origine réservée aux essais. L’aperçu doit afficher une leçon, une carte, une réponse, un brouillon et 25 XP. Le document d’abonnement fictif est ignoré.
 3. Enregistrer la copie, recharger, exporter le JSON puis le rouvrir dans un second profil de navigateur. Comparer les compteurs, le parcours et l’objectif de trois leçons. Le bouton d’export déclenche un téléchargement. Seule la réouverture du fichier confirme sa présence et sa lisibilité.
 4. Pour une migration personnelle, utiliser « Exporter mes données » dans le profil connecté. Conserver le fichier complet à part et en privé. Il peut contenir des données d’identité et d’organisation. Ouvrir le fichier depuis la page locale, vérifier l’aperçu et les avertissements, puis créer une sauvegarde locale filtrée. Les réponses libres peuvent elles-mêmes contenir des informations personnelles. Les fichiers JSON ne sont pas chiffrés.
-5. Pour changer de navigateur, domaine ou port, transférer le fichier local. Les données de `127.0.0.1` et celles de `memstack.fr` sont indépendantes. Cette copie ne se met pas à jour avec les leçons du compte. Prévoir un dernier export avant la bascule.
+5. Pour changer de navigateur, domaine ou port, transférer le fichier local. Les données de `127.0.0.1` et celles de `memstack.fr` sont indépendantes. Le profil local est désormais utilisé pour les leçons, les révisions et les défis. Il ne se synchronise pas avec les données de l’ancien site. Prévoir un dernier export avant la bascule.
 
 ## Décisions d’architecture des lots 0 et 1
 
@@ -62,22 +62,32 @@ Un visiteur ouvre le site, choisit un parcours de développement et commence imm
 
 **Critère de sortie** — Tester ancien export → profil vide → export local → autre navigateur. Comparer les identifiants, dates, prochaines révisions, objectifs, brouillons et résultats. Tester une restauration répétée, un fichier tronqué, un quota de stockage atteint et une mise à niveau du schéma.
 
+## Bilan des lots 2 et 3 sur la branche locale
+
+L’entrée `src/main.tsx` monte directement `LocalProgressProvider` et `LearningWorkspace`. L’ancien `App.tsx` et son fournisseur connecté restent hors de ce chemin. Ils sont conservés jusqu’au nettoyage du lot 4. Le parcours local ne demande ni connexion au compte ni autorisation de paiement. La production connectée conserve ses propres règles et son historique. Les anciens liens de gestion ne sont plus disponibles dans cet atelier. Prévoir un accès distinct aux exports et à la suppression de compte avant toute bascule publique.
+
+- `src/progress/localLearning.ts` met en file les modifications d’un même onglet et attend la fin de chaque transaction avant publication. Au premier lancement, le profil est vide. Un conflit de révision exige de recharger avant de continuer. Une erreur de lecture ne provoque aucune réinitialisation.
+- Les dates de pratique et d’échéance sont des instants ISO UTC issus de l’horloge de l’appareil. Les intervalles utilisent des jours de 24 heures. Les XP, séries et objectifs affichés conservent le calendrier Europe/Paris pour maintenir la continuité avec les exports existants. La modification de l’horloge locale peut influer sur les résultats.
+- Les brouillons de leçon et de défi sont supprimés dans la transaction qui enregistre la complétion ou la tentative. La [version publique v5](content/CHALLENGES.md) utilise des affirmations distinctes du questionnaire serveur. Les réponses et le barème locaux sont consultables par l’apprenant. Le service d’analyse historique reste inchangé sur le serveur et n’intervient plus dans cette interface.
+- Vérification navigateur sur un build local vierge avec deux leçons Docker, reprise à l’étape 3, six cartes, 70 XP, objectif modifié, reprise d’un défi après rechargement, correction à 5/5 et historique persistant. Tests automatisés dans `src/progress/localLearning.test.ts` et `src/challenges/localChallenge.test.ts` pour les lots de cinq puis une carte, les écritures concurrentes, les 1 152 combinaisons de réponses et l’import des tentatives.
+- Les tests vérifient la logique de correction. Prévoir une relecture pédagogique des 180 affirmations avant diffusion. Le rechargement complet sans réseau attend le lot 5. Les fonctions distantes et dépendances historiques restent dans le dépôt.
+
 ## Lot 2 — Rendre le parcours Développement autonome
 
-- [ ] Adapter `src/main.tsx`, `src/App.tsx` et `src/progress/ProgressProvider.tsx`. Remplacer les états de connexion et synchronisation par ouverture locale, prêt, erreur et récupération. Retirer les dépendances à Auth, aux droits Premium et à la présence du réseau.
-- [ ] Remplacer `commitLearningAction` par des transactions locales. Garder `src/review/schedule.ts`, les règles d'échéance et les identifiants. Conserver les dates absolues pour les échéances et documenter la convention de jour pour les séries.
-- [ ] Adapter préférences, brouillons, profil et récompenses. Vérifier la parité des XP avant et après migration. Signaler les éventuelles différences impossibles à reconstruire.
-- [ ] Simplifier l'accueil autour d'une action principale. Proposer d'abord les cartes inédites en attente, puis les révisions dues, puis la prochaine leçon. Laisser le choix d'apprendre une autre notion.
-- [ ] Remplacer les contrôles du compte par « Mes données ». Retirer les classements distants, l'administration et l'envoi de signalements. Une commande « Copier les détails du problème » peut conserver l'utilité des signalements sans transmettre de données.
+- [x] Monter le fournisseur local depuis `src/main.tsx` à la place du couple `App.tsx` et `ProgressProvider.tsx`. Remplacer les états de connexion et synchronisation par ouverture locale, prêt, erreur et récupération. Retirer les dépendances à Auth, aux droits Premium et à la présence du réseau.
+- [x] Remplacer `commitLearningAction` par des transactions locales. Garder `src/review/schedule.ts`, les règles d'échéance et les identifiants. Conserver les dates absolues pour les échéances et documenter la convention de jour pour les séries.
+- [x] Adapter préférences, brouillons, profil et récompenses. Vérifier la parité des XP avant et après migration. Signaler les éventuelles différences impossibles à reconstruire.
+- [x] Simplifier l'accueil autour d'une action principale. Proposer d'abord les cartes inédites en attente, puis les révisions dues, puis la prochaine leçon. Laisser le choix d'apprendre une autre notion.
+- [x] Remplacer les contrôles du compte par « Mes données ». Retirer les classements distants, l'administration et l'envoi de signalements. Une commande « Copier les détails du problème » peut conserver l'utilité des signalements sans transmettre de données.
 
 **Critère de sortie** — Depuis un navigateur vierge, terminer deux leçons le même jour, reprendre après fermeture, réviser plus de cinq cartes dues sans avancer les futures et vérifier la persistance sans compte ni appel serveur.
 
 ## Lot 3 — Corriger les défis hors ligne
 
-- [ ] Lire `docs/content/CHALLENGES.md`. Extraire la logique pure de correction, conserver les 36 dossiers, le barème de 4/5, les versions, les prérequis et les explications. Ne jamais exécuter de code utilisateur.
-- [ ] Définir un format pédagogique public pour les corrections locales, après révision explicite de la règle actuelle sur les corrigés serveur. Ne pas importer les clés privées actuelles dans le frontend. Préparer une nouvelle version publique si les questions actuelles doivent rester confidentielles pendant la transition.
-- [ ] Accepter que les réponses locales soient inspectables. Présenter les résultats comme un entraînement personnel. Ne publier aucun corrigé réutilisable contre une évaluation serveur encore active. Séparer la fin des soumissions distantes de la fermeture des exports.
-- [ ] Remplacer `ChallengeAccessGate` et les appels distants de `ChallengeProvider`. Sauvegarder la tentative avant d'afficher la correction, garder chaque essai distinct et les anciens résultats lisibles. Retirer le service Mistral historique.
+- [x] Lire `docs/content/CHALLENGES.md`. Extraire la logique pure de correction, conserver les 36 dossiers, le barème de 4/5, les versions, les prérequis et les explications. Ne jamais exécuter de code utilisateur.
+- [x] Définir un format pédagogique public pour les corrections locales, après révision explicite de la règle actuelle sur les corrigés serveur. Ne pas importer les clés privées actuelles dans le frontend. Préparer une nouvelle version publique si les questions actuelles doivent rester confidentielles pendant la transition.
+- [x] Accepter que les réponses locales soient inspectables. Présenter les résultats comme un entraînement personnel. Ne publier aucun corrigé réutilisable contre une évaluation serveur encore active. Séparer la fin des soumissions distantes de la fermeture des exports.
+- [x] Remplacer `ChallengeAccessGate` et les appels distants de `ChallengeProvider`. Sauvegarder la tentative avant d'afficher la correction, garder chaque essai distinct et les anciens résultats lisibles. Retirer tout appel au service Mistral de l’interface locale.
 
 **Critère de sortie** — Vérifier les 36 dossiers avec des cas connus, notamment 3/5 et 4/5, la reprise d'un brouillon et une nouvelle tentative sans écraser la précédente.
 

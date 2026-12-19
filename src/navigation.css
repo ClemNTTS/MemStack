@@ -95,8 +95,8 @@
 /* Account navigation shares the calm violet palette of the workspace. */
 .site-header { max-width: 82rem; gap: 1rem; }
 .site-header > nav { margin-left: auto; }
-.site-header .header-premium { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1rem; border-radius: 999px; background: #ede3f8; color: #67418b; font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.site-header .header-premium:hover, .site-header .header-premium[aria-current='page'] { background: #dfccef; }
+.site-header .header-profile { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1rem; border-radius: 999px; background: #ede3f8; color: #67418b; font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.site-header .header-profile:hover, .site-header .header-profile[aria-current='page'] { background: #dfccef; }
 .site-header .account-menu > summary { display: flex; align-items: center; gap: .5rem; padding: .35rem .65rem .35rem .35rem; border: 1px solid #ded1e8; border-radius: 999px; background: #fffdf9; list-style: none; cursor: pointer; min-height: 44px; }
 .site-header .account-menu > summary::-webkit-details-marker { display: none; }
 .account-avatar { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 50%; background: #ede3f6; color: #704797; font-weight: 750; }
@@ -121,15 +121,15 @@
 @media (max-width: 1050px) and (min-width: 601px) {
   .site-header { flex-wrap: wrap; }
   .site-header > nav { order: 4; width: 100%; justify-content: center; }
-  .site-header .header-premium { margin-left: auto; }
+  .site-header .header-profile { margin-left: auto; }
 }
 @media (max-width: 600px) {
   .site-header { gap: .5rem; }
   .site-header > .brand > span { display: none; }
-  .site-header .header-premium { padding: .65rem .75rem; margin-left: auto; font-size: .75rem; }
+  .site-header .header-profile { padding: .65rem .75rem; margin-left: auto; font-size: .75rem; }
   .site-header .account-menu > summary { padding: .3rem .45rem; gap: .35rem; }
   .site-header .account-menu > summary > span:not(.account-avatar):not(.account-menu-notice) { display: none; }
   .site-header .account-menu-links { grid-template-columns: 1fr; inset: auto; }
   .site-header .account-menu-links a { font-size: .83rem; min-height: 44px; }
-  .learning-app[data-immersive='true'] .header-premium { display: none; }
+  .learning-app[data-immersive='true'] .header-profile { margin-left: auto; }
 }

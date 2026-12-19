@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { lessonDraftKey, restoreLessonHistory } from '../lesson/lessonDraft.ts'
 import type { Lesson } from '../types/lesson.ts'
+import { catalogLessons } from '../data/catalog/index.ts'
+import { checkedDraft } from '../progress/localProfile.ts'
+import type { VisitedStep } from '../lesson/lessonDraft.ts'
 
 const lesson: Lesson = {
   id: 'draft-test', title: 'Test', category: 'Test', estimatedMinutes: 1, cardIds: [], firstStepId: 'intro',
@@ -34,4 +37,24 @@ test('invalid, outdated and disconnected drafts restart safely', () => {
 test('draft keys isolate accounts and lessons', () => {
   assert.notEqual(lessonDraftKey('alice', 'one'), lessonDraftKey('bob', 'one'))
   assert.notEqual(lessonDraftKey('alice', 'one'), lessonDraftKey('alice', 'two'))
+})
+
+test('local drafts round-trip every step of every lesson, including feedback before continuing', () => {
+  for (const item of catalogLessons) {
+    const history: VisitedStep[] = []
+    const key = 'lesson:' + item.id
+    let id: string | undefined = item.firstStepId
+    while (id) {
+      const step = item.steps.find(candidate => candidate.id === id)!
+      const visit: VisitedStep = { id }
+      history.push(visit)
+      assert.deepEqual(restoreLessonHistory(item, checkedDraft(key, encode(history))), history)
+      if (step.type === 'question') {
+        const choice = step.choices[0]
+        visit.selectedChoiceId = choice.id
+        assert.deepEqual(restoreLessonHistory(item, checkedDraft(key, encode(history))), history)
+        id = choice.nextStepId
+      } else id = step.nextStepId
+    }
+  }
 })

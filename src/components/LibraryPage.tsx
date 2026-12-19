@@ -1,12 +1,12 @@
 import { appHref } from '../navigation/browser'
 import { useState } from 'react'
 import { catalogCourses, catalogLessons } from '../data/catalog'
-import { useProgress } from '../progress/ProgressProvider'
+import { useLocalProgress } from '../progress/LocalProgressProvider'
 import { PageHeading, themes } from './CatalogShared'
 import WorkshopBackground from './WorkshopBackground'
 
 function LibraryPage() {
-  const { progress } = useProgress()
+  const { progress } = useLocalProgress()
   const [search, setSearch] = useState('')
   const [theme, setTheme] = useState('all')
   const completed = catalogLessons.filter(lesson => Object.hasOwn(progress.completedLessons, lesson.id))

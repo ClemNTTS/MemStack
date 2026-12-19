@@ -1,6 +1,14 @@
 # Défis de diagnostic
 
-## Format actuel v4 : correction vérifiable par le code
+## Entraînement local v5 · branche de migration
+
+L’application locale reprend les fichiers, sources, identifiants et prérequis des 36 dossiers publics. Chaque dossier présente cinq affirmations inédites à évaluer par « Vrai » ou « Faux ». Le texte et la réponse attendue figurent dans `src/challenges/localStatements.ts`. Chaque affirmation renvoie à un des trois repères pédagogiques publics du dossier pour expliquer le résultat. Cette version ne lit aucune grille réservée aux Functions.
+
+La version du questionnaire est 5 et celle du barème est 4. La structure de tentative reste en version 3. La validation exige quatre réponses correctes sur cinq. L’application écrit la tentative et retire le brouillon dans une même transaction IndexedDB avant d’afficher la correction. Recommencer crée une nouvelle tentative. Les versions antérieures restent consultables et leurs corrections sont conservées. Elles ne valident pas la version locale.
+
+Il s’agit d’un entraînement personnel dont les choix attendus sont inspectables. Les tests de `src/challenges/localChallenge.test.ts` couvrent les 32 combinaisons par dossier, la reprise, les tentatives distinctes et la sauvegarde. Ces contrôles ne remplacent pas une relecture pédagogique humaine.
+
+## Format serveur v4 · version antérieure à la migration
 
 Les **36 défis** utilisent chacun cinq questions à choix unique, soit **180 questions**. Elles portent sur le diagnostic, l’intervention et sa vérification ou sa limite, avec des distracteurs propres aux pièces du dossier. Les IDs de défis, les sources et les snapshots v1/v2 sont conservés ; les nouveaux exercices portent `challengeVersion: 4` et `rubricVersion: 3`.
 
