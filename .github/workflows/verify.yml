@@ -23,23 +23,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-            tests/challenge-ai/package-lock.json
-      - name: Install Java for the isolated Firestore emulator
-        run: sudo apt-get update && sudo apt-get install --yes openjdk-21-jre-headless
       - run: npm ci
-      - run: npm ci --prefix functions
-      - run: npm ci --prefix tests/challenge-ai
-      - run: npm run functions:build
       - run: npm test
       - run: npm run build
-      - name: Authorization, quota concurrency and deletion against emulator only
-        run: |
-          export PATH="/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH"
-          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-          java -version
-          npx --yes firebase-tools@15.32.1 emulators:exec --only firestore --project demo-memstack-challenge-ai "npm --prefix tests/challenge-ai run test:rules"
-        env:
-          CI: true

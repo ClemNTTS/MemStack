@@ -1,5 +1,7 @@
 # Proposition : un itinéraire conseillé, un catalogue libre
 
+> Archive de la version connectée. Consulter [le produit actuel](PRODUCT.md) et [le plan de migration](MIGRATION_LOCALE.md) pour les décisions en vigueur.
+
 ## Problème observé
 
 La page `/courses` affiche trente parcours au même niveau, avec recherche et filtre par thème. Elle indique le parcours actif, mais ne dit pas lequel choisir ensuite ni pourquoi. Chaque détail contient déjà un chemin de cinq leçons ; il manque une direction au-dessus de ces chemins.

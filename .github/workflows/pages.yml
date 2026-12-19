@@ -22,28 +22,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm ci --prefix functions
-      - run: npm ci --prefix tests/challenge-ai
-      - name: Install Java for authorization tests
-        run: sudo apt-get update && sudo apt-get install --yes openjdk-21-jre-headless
-      - run: npm run functions:build
       - run: npm test
-      - name: Check authorization and transactions before publication
-        run: |
-          export PATH="/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH"
-          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-          java -version
-          npx --yes firebase-tools@15.32.1 emulators:exec --only firestore --project demo-memstack-challenge-ai "npm --prefix tests/challenge-ai run test:rules"
-          npx --yes firebase-tools@15.32.1 emulators:exec --only auth --project demo-memstack "npm --prefix tests/challenge-ai run test:auth"
-        env:
-          CI: true
-      - run: npm run build -- --base=/
-        env:
-          VITE_CHALLENGE_AI_ENABLED: ${{ vars.CHALLENGE_AI_ENABLED || 'false' }}
-          VITE_SUBSCRIPTIONS_ENABLED: ${{ vars.SUBSCRIPTIONS_ENABLED || 'false' }}
-          VITE_SERVER_LEARNING_ENABLED: ${{ vars.SERVER_LEARNING_ENABLED || 'false' }}
-          VITE_FIREBASE_APPCHECK_SITE_KEY: ${{ vars.FIREBASE_APPCHECK_SITE_KEY }}
-          VITE_FIREBASE_APPCHECK_PROVIDER: enterprise
+      - run: npm run build
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist

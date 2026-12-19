@@ -866,38 +866,11 @@ a.dashboard-cta:hover { background: #514064; text-decoration: none; }
   .dashboard-footer { align-items: flex-start; flex-direction: column; gap: .5rem; }
 }
 
-.account-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1.5rem;
-  max-width: 66rem;
-  margin: 1rem auto 0;
-  padding: .75rem 2rem;
-  color: #625470;
-  font-size: .8rem;
-}
-.account-bar p { margin: .25rem 0; line-height: 1.5; }
-.account-bar details, .account-error { flex-basis: 100%; }
-.account-bar summary { cursor: pointer; padding: .25rem 0; }
-.account-error { padding: .75rem; border: 1px solid #d6b7ca; border-radius: .75rem; }
-@media (max-width: 650px) { .account-bar { padding: .75rem 1.25rem; } }
-
 #root:has(.lesson) { height: 100dvh; display: flex; flex-direction: column; }
-#root:has(.lesson) .account-bar { width: 100%; box-sizing: border-box; flex-shrink: 0; }
+
 .app-shell:has(.lesson) { width: 100%; box-sizing: border-box; flex: 1; min-height: 0; padding-top: 1rem; padding-bottom: 1rem; }
 #root .lesson { height: 100%; }
 
-.access-gate { text-align: center; width: min(100%, 30rem); max-width: 30rem; min-height: 100svh; box-sizing: border-box; margin: 0 auto; padding: .75rem 1.25rem; display: flex; flex-direction: column; justify-content: center; }
-.access-gate .memo { width: 44px; height: 44px; margin: .35rem auto; flex-shrink: 0; }
-.access-gate h1 { font-size: clamp(1.6rem, 4vw, 2rem); letter-spacing: -.04em; margin: .35rem 0; }
-.access-gate > p { line-height: 1.4; color: #625470; margin: .4rem 0; }
-.access-gate > .lesson-category { font-size: .68rem; letter-spacing: .08em; }
-.access-gate > p:not(.lesson-category) { font-size: .9rem; }
-.access-gate .lesson-choice { margin-top: 1rem; }
 
 .rating-mobile-label { display: none; }
 .card-rating-prompt { color: #625470; font-size: .875rem; line-height: 1.6; }

@@ -8,6 +8,8 @@ La version du questionnaire est 5 et celle du barème est 4. La structure de ten
 
 Il s’agit d’un entraînement personnel dont les choix attendus sont inspectables. Les tests de `src/challenges/localChallenge.test.ts` couvrent les 32 combinaisons par dossier, la reprise, les tentatives distinctes et la sauvegarde. Ces contrôles ne remplacent pas une relecture pédagogique humaine.
 
+> Les sections suivantes décrivent les anciennes versions. Les procédures et fichiers serveur correspondants sont conservés dans la branche de maintenance `codex/cloud-maintenance`.
+
 ## Format serveur v4 · version antérieure à la migration
 
 Les **36 défis** utilisent chacun cinq questions à choix unique, soit **180 questions**. Elles portent sur le diagnostic, l’intervention et sa vérification ou sa limite, avec des distracteurs propres aux pièces du dossier. Les IDs de défis, les sources et les snapshots v1/v2 sont conservés ; les nouveaux exercices portent `challengeVersion: 4` et `rubricVersion: 3`.

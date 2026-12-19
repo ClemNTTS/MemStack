@@ -2,6 +2,9 @@ import { appHref, currentRoute, usesHashRoutes } from '../navigation/browser'
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { House, BookOpen, RotateCcw, Zap, Library } from 'lucide-react'
+import LandingPage from './LandingPage'
+import TransitionPage from './TransitionPage'
+import LegalPage, { legalPaths, legalTitles } from '../legal/LegalPage'
 import TodaySession from './TodaySession'
 import Dashboard from './Dashboard'
 import CoursesPage from './CoursesPage'
@@ -25,8 +28,8 @@ function LearningWorkspace() {
 export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   const [route, setRoute] = useState(() => initialRoute ?? currentRoute())
   const [navigation, setNavigation] = useState(0)
-  const requested = route.split('?')[0].replace(/\/+$/, '') || '/'
-  const path = requested === '/discover' || requested === '/login' ? '/' : requested
+  const path = route.split('?')[0].replace(/\/+$/, '') || '/'
+  const transition = /^\/(login|account|premium|business|enterprise|enterprise-data|reports|admin|ranking|invite|subscription)(\/|$)/.test(path)
   const start = new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?') + 1) : '').get('start')
   const initialAction = start === 'lesson' || start === 'cards' ? start : undefined
   const { activeCourseId } = useLearningPreference()
@@ -39,17 +42,18 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   const previousRoute = useRef(route)
   useEffect(() => {
     const titles: Record<string, string> = {
+      ...legalTitles, '/discover': 'Découvrir MemStack',
       '/': 'Aujourd’hui', '/today': 'Aujourd’hui', '/courses': 'Parcours', '/challenges': 'Défis',
       '/profile': 'Mon profil', '/library': 'Bibliothèque', '/reviews': 'Révisions',
     }
     const title = lesson?.title ?? (challengeId ? challenges.find(challenge => challenge.id === challengeId)?.title
-      : courseId ? catalogCourses.find(item => item.id === courseId)?.title : titles[path])
+      : courseId ? catalogCourses.find(item => item.id === courseId)?.title : transition ? 'Ancien lien' : titles[path])
     document.title = `${title ?? 'Page introuvable'} · MemStack`
     if (previousRoute.current !== route) {
       document.getElementById('main-content')?.focus({ preventScroll: true })
       previousRoute.current = route
     }
-  }, [route, path, lesson, courseId, challengeId])
+  }, [route, path, lesson, courseId, challengeId, transition])
   useEffect(() => {
     const update = () => { setRoute(currentRoute()); setNavigation(value => value + 1); window.scrollTo(0, 0) }
     window.addEventListener('popstate', update)
@@ -84,6 +88,9 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   ]
   let page
   if (path === '/') page = <Dashboard />
+  else if (path === '/discover') page = <LandingPage />
+  else if (legalPaths.includes(path)) page = <LegalPage path={path} />
+  else if (transition) page = <TransitionPage />
   else if (path === '/courses' || courseId !== undefined) page = <CoursesPage key={courseId ?? 'all'} courseId={courseId} />
   else if (path === '/library') page = <LibraryPage />
   else if (path === '/profile') page = <ProfilePage />
@@ -95,6 +102,7 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
     <a className="skip-link" href="#main-content">Aller au contenu</a>
     <header className="site-header">
       <a className="brand" href={appHref('/')} aria-label="Accueil MemStack">memstack<span> / l’atelier</span></a>
+      {!immersive && <a className="discover-link" href={appHref('/discover')} aria-current={path === '/discover' ? 'page' : undefined}>Découvrir</a>}
       {immersive && <a className="mobile-session-exit" href={appHref(lesson ? '/library' : '/')}><span aria-hidden="true">←</span> Quitter la session</a>}
       <nav aria-label="Navigation principale">{links.map((link) => <a key={link.href} href={appHref(link.href)} aria-current={link.current ? 'page' : undefined}><link.icon className="navigation-icon" aria-hidden="true" strokeWidth={1.7} /><span>{link.label}</span></a>)}</nav>
       <a className="header-profile" href={appHref('/profile')} aria-current={path === '/profile' ? 'page' : undefined}>Mon profil</a>

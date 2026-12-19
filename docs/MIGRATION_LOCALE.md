@@ -64,13 +64,13 @@ Un visiteur ouvre le site, choisit un parcours de développement et commence imm
 
 ## Bilan des lots 2 et 3 sur la branche locale
 
-L’entrée `src/main.tsx` monte directement `LocalProgressProvider` et `LearningWorkspace`. L’ancien `App.tsx` et son fournisseur connecté restent hors de ce chemin. Ils sont conservés jusqu’au nettoyage du lot 4. Le parcours local ne demande ni connexion au compte ni autorisation de paiement. La production connectée conserve ses propres règles et son historique. Les anciens liens de gestion ne sont plus disponibles dans cet atelier. Prévoir un accès distinct aux exports et à la suppression de compte avant toute bascule publique.
+L’entrée `src/main.tsx` monte directement `LocalProgressProvider` et `LearningWorkspace`. Le lot 4 a retiré l’ancien `App.tsx` et son fournisseur connecté. Le parcours local ne demande ni connexion au compte ni autorisation de paiement. La production connectée conserve ses propres règles et son historique. Les anciens liens de gestion ne sont plus disponibles dans cet atelier. Prévoir un accès distinct aux exports et à la suppression de compte avant toute bascule publique.
 
 - `src/progress/localLearning.ts` met en file les modifications d’un même onglet et attend la fin de chaque transaction avant publication. Au premier lancement, le profil est vide. Un conflit de révision exige de recharger avant de continuer. Une erreur de lecture ne provoque aucune réinitialisation.
 - Les dates de pratique et d’échéance sont des instants ISO UTC issus de l’horloge de l’appareil. Les intervalles utilisent des jours de 24 heures. Les XP, séries et objectifs affichés conservent le calendrier Europe/Paris pour maintenir la continuité avec les exports existants. La modification de l’horloge locale peut influer sur les résultats.
 - Les brouillons de leçon et de défi sont supprimés dans la transaction qui enregistre la complétion ou la tentative. La [version publique v5](content/CHALLENGES.md) utilise des affirmations distinctes du questionnaire serveur. Les réponses et le barème locaux sont consultables par l’apprenant. Le service d’analyse historique reste inchangé sur le serveur et n’intervient plus dans cette interface.
 - Vérification navigateur sur un build local vierge avec deux leçons Docker, reprise à l’étape 3, six cartes, 70 XP, objectif modifié, reprise d’un défi après rechargement, correction à 5/5 et historique persistant. Tests automatisés dans `src/progress/localLearning.test.ts` et `src/challenges/localChallenge.test.ts` pour les lots de cinq puis une carte, les écritures concurrentes, les 1 152 combinaisons de réponses et l’import des tentatives.
-- Les tests vérifient la logique de correction. Prévoir une relecture pédagogique des 180 affirmations avant diffusion. Le rechargement complet sans réseau attend le lot 5. Les fonctions distantes et dépendances historiques restent dans le dépôt.
+- Les tests vérifient la logique de correction. Prévoir une relecture pédagogique des 180 affirmations avant diffusion. Le bilan suivant détaille les essais hors ligne.
 
 ## Lot 2 — Rendre le parcours Développement autonome
 
@@ -91,21 +91,30 @@ L’entrée `src/main.tsx` monte directement `LocalProgressProvider` et `Learnin
 
 **Critère de sortie** — Vérifier les 36 dossiers avec des cas connus, notamment 3/5 et 4/5, la reprise d'un brouillon et une nouvelle tentative sans écraser la précédente.
 
+## Bilan des lots 4 et 5
+
+La branche locale de maintenance `codex/cloud-maintenance` conserve le serveur, ses procédures et ses protections au commit `6da3174`. La branche locale `archive/enterprise-workspace-wip` conserve également les cinq fichiers en cours avant le retrait de l’interface Entreprise. Aucun service distant, compte, abonnement ou déploiement n’a été modifié. Les coûts éventuels subsistent.
+
+- Sur une copie propre de l’index Git avec Node 24, `npm ci`, les 137 tests et `npm run build` réussissent sans secret. Le cache couvre 49 ressources, soit environ 4,53 Mo avant compression. Le JavaScript principal pèse 941 ko, soit 273 ko gzip. Vite signale sa taille.
+- Le contrôle statique du build ne retrouve aucun point d’accès Firebase ou Stripe. Les anciens liens tels que `#/business` affichent une page de transition. La vérification des requêtes dans un navigateur reste à reproduire avant diffusion.
+- Vérification sur le build de production local après fermeture du seul onglet et arrêt du serveur. Réouverture directe d’une leçon jamais consultée, deux leçons Docker terminées, six cartes et 70 XP. À 390 × 844, un défi inédit reprend deux réponses après rechargement puis affiche 5/5. Le profil indique « Disponible hors ligne ».
+- Les tests simulent l’interruption d’une installation, la réparation, le changement de version, plusieurs onglets et le retrait du worker. Restent à vérifier sur appareil réel le mode avion, l’export hors ligne suivi d’une restauration et la conservation des données après une mise à jour interrompue. Voir [la procédure](PWA.md).
+
 ## Lot 4 — Retirer Entreprise et les services distants du produit
 
-- [ ] Retirer les routes, sélecteurs, offres, démos, missions, évaluations, ressources et tests propres à Entreprise dans `src/`, `public/enterprise/` et `shared/enterprise*`. Vérifier les imports partagés avant suppression. Prévoir une page d'information temporaire pour les anciens liens et invitations.
-- [ ] Retirer les pages Premium, paiements, connexion, administration, gestion des équipes et leurs styles. Revoir la présentation, les métadonnées, le manifeste et les pages d'information. Expliquer les données locales et les requêtes nécessaires à l'hébergement statique.
-- [ ] Retirer `src/firebase/`, les dépendances et variables devenues inutiles, le script App Check dans Vite et les traitements de signalements distants. Conserver les corrections éditoriales et les tests pédagogiques.
-- [ ] Simplifier `package.json`, les fichiers de verrouillage et les workflows Pages et Verify. Supprimer le workflow de signalements devenu inutile. Maintenir une version de maintenance séparée du backend tant que l'export ou les opérations de clôture en dépendent.
-- [ ] Mettre à jour README, AGENTS, PRODUCT, ARCHITECTURE et STATUS. Archiver les procédures historiques utiles hors de la documentation active.
+- [x] Retirer les routes, sélecteurs, offres, démos, missions, évaluations, ressources et tests propres à Entreprise dans `src/`, `public/enterprise/` et `shared/enterprise*`. Vérifier les imports partagés avant suppression. Prévoir une page d'information temporaire pour les anciens liens et invitations.
+- [x] Retirer les pages Premium, paiements, connexion, administration, gestion des équipes et leurs styles. Revoir la présentation, les métadonnées, le manifeste et les pages d'information. Expliquer les données locales et les requêtes nécessaires à l'hébergement statique.
+- [x] Retirer `src/firebase/`, les dépendances et variables devenues inutiles, le script App Check dans Vite et les traitements de signalements distants. Conserver les corrections éditoriales et les tests pédagogiques.
+- [x] Simplifier `package.json`, les fichiers de verrouillage et les workflows Pages et Verify. Supprimer le workflow de signalements devenu inutile. Maintenir une version de maintenance séparée du backend tant que l'export ou les opérations de clôture en dépendent.
+- [x] Mettre à jour README, AGENTS, PRODUCT, ARCHITECTURE et STATUS. Archiver les procédures historiques utiles hors de la documentation active.
 
 **Critère de sortie** — Une installation propre construit et teste la version locale sans secrets, dépendance Firebase ou Functions. Aucun écran actif ne propose de compte, abonnement ou organisation. Contrôler les requêtes réseau et le contenu du build.
 
 ## Lot 5 — Garantir le fonctionnement hors ligne
 
-- [ ] Compléter `src/pwa/install.ts` et `public/manifest.webmanifest` avec un service worker. Générer la liste des ressources du build, y compris modules chargés à la demande, leçons, images, polices, Mémo et défis. Mesurer la taille du téléchargement.
-- [ ] Afficher « Disponible hors ligne » uniquement après mise en cache complète. Si le téléchargement échoue, permettre de le reprendre. Conserver la version précédente jusqu'à disponibilité de la suivante.
-- [ ] Séparer les caches applicatifs des données IndexedDB. Proposer les mises à jour hors session. Vérifier qu'un changement de version conserve progression et brouillons. Prévoir une procédure de retrait du service worker en cas de retour arrière.
+- [x] Compléter `src/pwa/install.ts` et `public/manifest.webmanifest` avec un service worker. Générer la liste des ressources du build, y compris modules chargés à la demande, leçons, images, polices, Mémo et défis. Mesurer la taille du téléchargement.
+- [x] Afficher « Disponible hors ligne » uniquement après mise en cache complète. Si le téléchargement échoue, permettre de le reprendre. Conserver la version précédente jusqu'à disponibilité de la suivante.
+- [x] Séparer les caches applicatifs des données IndexedDB. Proposer les mises à jour hors session. Vérifier qu'un changement de version conserve progression et brouillons. Prévoir une procédure de retrait du service worker en cas de retour arrière.
 - [ ] Tester sur le build de production avec routes à fragment, sur ordinateur et mobile. Charger une fois, fermer tous les onglets, couper le réseau, rouvrir puis accéder à une leçon et un défi jamais consultés. Tester également une mise à jour interrompue.
 
 **Critère de sortie** — Une session complète fonctionne après redémarrage en mode avion. Le premier téléchargement et les mises à jour demandent Internet. Les données restent exportables hors ligne.

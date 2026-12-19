@@ -3,23 +3,13 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "overrides": {
-    "@grpc/grpc-js": "1.13.6"
-  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "tsc -p tsconfig.test.json && node --test src/review/*.test.ts src/components/*.test.ts src/progress/*.test.ts src/reports/*.test.ts src/challenges/*.test.ts src/journey/*.test.ts src/enterprise/*.test.ts src/data/enterprise.test.ts src/data/catalog/*.test.ts scripts/content-reports/*.test.mjs functions/src/*.test.mjs tests/challenge-ai/provider-contract.test.mjs tests/challenge-ai/client-server-contract.test.mjs tests/challenge-ai/qualification.test.mjs",
-    "functions:build": "npm --prefix functions run build",
-    "functions:test": "npm --prefix functions test",
-    "test:challenge-rules": "npm --prefix tests/challenge-ai test",
-    "reports:process": "node --env-file-if-exists=.env scripts/content-reports/run.mjs",
-    "reports:check": "node scripts/content-reports/run.mjs --check",
-    "ai:qualification": "node tests/challenge-ai/qualification.mjs"
+    "test": "tsc -p tsconfig.test.json && node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "firebase": "^12.19.0",
     "lucide-react": "^1.53.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

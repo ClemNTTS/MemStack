@@ -1,43 +1,76 @@
-import { useEffect } from 'react'
 import { appHref } from '../navigation/browser'
 import LegalLinks from './LegalLinks'
-import { legalConfig as config } from './legalConfig'
+import { legalConfig } from './legalConfig'
 import './legal.css'
 
-const missing = 'À renseigner par l’éditeur avant l’ouverture commerciale.'
-const titles: Record<string, string> = { '/legal': 'Mentions légales', '/privacy': 'Confidentialité', '/terms': 'Utilisation et abonnements', '/enterprise-data': 'Données des équipes' }
-export const legalPaths = Object.keys(titles)
+export const legalTitles: Record<string, string> = {
+  '/legal': 'Mentions légales',
+  '/privacy': 'Confidentialité',
+  '/terms': 'Conditions d’utilisation',
+}
+export const legalPaths = Object.keys(legalTitles)
+
+function Publisher() {
+  return <>
+    <section>
+      <h2>Éditeur et contact</h2>
+      <p>{legalConfig.publisherName} publie MemStack. Pour une question sur le site, tes données ou un ancien compte, écris à {legalConfig.supportEmail}. Ne joins ni mot de passe ni sauvegarde personnelle.</p>
+    </section>
+    <section>
+      <h2>Hébergement</h2>
+      <p>Le site public est hébergé sur GitHub Pages. Ton navigateur y télécharge les fichiers de l’application et les ressources pédagogiques. Le stockage de ta progression se fait sur ton appareil.</p>
+      <a href={appHref('/privacy')}>Comprendre le stockage local</a>
+    </section>
+  </>
+}
+
+function Privacy() {
+  return <>
+    <section>
+      <h2>Ce que garde ton navigateur</h2>
+      <p>MemStack enregistre tes préférences, les leçons terminées, les cartes, les dates de révision, les brouillons et les tentatives de défis dans une base locale appelée IndexedDB. L’application calcule tes XP et tes séries à partir de cet historique.</p>
+      <p>Les personnes qui partagent ton profil de navigateur sur ce site peuvent consulter et modifier cette progression. Un autre navigateur ou un autre appareil ne la reçoit pas automatiquement.</p>
+    </section>
+    <section>
+      <h2>Ce qui passe par le réseau</h2>
+      <p>Le chargement du site et la recherche de mises à jour nécessitent des requêtes vers l’hébergeur. Celui-ci reçoit notamment l’adresse IP de ta connexion et les chemins des fichiers demandés. L’application locale n’envoie pas tes réponses ni tes sauvegardes à un serveur.</p>
+      <p>Le navigateur conserve aussi une copie des fichiers du site pour l’utilisation hors ligne. Les liens vers des sources externes ouvrent des sites qui ont leurs propres pratiques de confidentialité.</p>
+    </section>
+    <section>
+      <h2>Conserver ou effacer une copie</h2>
+      <p>Dans <a href={appHref('/profile')}>Mon profil → Mes données</a>, tu peux exporter ta progression, importer un fichier ou réinitialiser ton profil local après export. Les fichiers JSON ne sont pas chiffrés. Garde-les dans un emplacement privé.</p>
+      <p>Effacer les données du site ou fermer une fenêtre privée peut faire disparaître ta progression. Les fichiers téléchargés et les données de l’ancienne version connectée sont distincts. Une réinitialisation locale ne les efface pas.</p>
+      <p>Pour une question sur tes anciennes données, contacte {legalConfig.supportEmail} sans envoyer de fichier personnel.</p>
+    </section>
+  </>
+}
+
+function Terms() {
+  return <>
+    <section>
+      <h2>Apprendre gratuitement</h2>
+      <p>Cette version de MemStack permet d’étudier le développement sans inscription. Tu peux suivre plusieurs leçons par jour et réviser toutes les cartes arrivées à échéance. Certains défis demandent d’abord de terminer les leçons associées.</p>
+    </section>
+    <section>
+      <h2>Utiliser les exercices</h2>
+      <p>Les extraits de code servent à comprendre des situations techniques. MemStack ne les exécute pas. Les corrections sont accessibles sur l’appareil et les résultats servent à ton entraînement personnel.</p>
+    </section>
+    <section>
+      <h2>Changer d’appareil</h2>
+      <p>Avant de quitter ce navigateur, télécharge une sauvegarde dans <a href={appHref('/profile')}>Mon profil → Mes données</a>. Vérifie le fichier sur le nouvel appareil avant d’effacer l’original. L’application ne peut pas retrouver une progression perdue sans copie.</p>
+    </section>
+  </>
+}
 
 export default function LegalPage({ path }: { path: string }) {
-  const title = titles[path] ?? titles['/legal']
-  useEffect(() => { document.title = `${title} · MemStack` }, [title])
   return <main className="legal-page">
     <a href={appHref('/discover')}>← Découvrir MemStack</a>
-    <p className="legal-eyebrow">MEMSTACK · INFORMATIONS ET TRANSPARENCE</p>
-    <h1>{title}</h1>
-    {!config.approved && <aside className="legal-draft" aria-label="Document en préparation"><strong>Document en préparation</strong><p>Les informations sur le fonctionnement actuel sont présentées ci-dessous. L’identité de l’éditeur et certaines conditions restent à compléter : ce document n’est pas une version contractuelle finalisée.</p></aside>}
-    {path === '/legal' && <>
-      <section><h2>L’éditeur</h2><dl>{[['Identité', config.publisherName], ['Statut', config.legalStatus], ['Adresse professionnelle', config.businessAddress], ['Immatriculation', config.registration], ['Informations fiscales', config.taxInformation], ['Direction de publication', config.publicationDirector], ['Contact du service', config.supportEmail]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || missing}</dd></div>)}</dl></section>
-      <section><h2>Les services utilisés</h2><p>Le site est publié sur GitHub Pages. L’authentification, la synchronisation et les fonctions serveur utilisent Google Firebase. Les paiements sont proposés avec Stripe Managed Payments. L’identité et les coordonnées légales complètes des hébergeurs ainsi que les conditions de chaque prestation doivent être validées dans le dossier de lancement.</p></section>
-    </>}
-    {path === '/privacy' && <>
-      <section><h2>Qui utilise les données et pourquoi ?</h2><p>Responsable du service : {config.publisherName || missing} Contact relatif aux données : {config.privacyEmail || missing}</p><p>Les informations de compte servent à connecter la personne et à retrouver sa progression. Les activités pédagogiques, préférences et tentatives servent à proposer les leçons et les révisions. Les signalements servent à corriger les contenus. Les données d’abonnement servent à déterminer les accès payants et à gérer leur facturation.</p><p>Les bases juridiques de chaque traitement, notamment celles du classement et de la sécurité, doivent être arrêtées par l’éditeur avant ouverture commerciale ; elles ne sont pas présumées fondées sur le consentement.</p></section>
-      <section><h2>Ce qui est visible</h2><p>Dans l’espace Développeur, tous les comptes participent au classement avec un pseudo, une série quotidienne et une place. Le pseudo peut être modifié dans le profil : utilise un nom qui ne révèle pas ton identité si tu le souhaites. Tes réponses pédagogiques ne sont pas publiées dans ce classement.</p><p>Dans l’espace Entreprise, le classement est limité à l’organisation. Les responsables disposent des informations de membres et des compteurs d’activité utiles au suivi de l’équipe ; ils ne disposent pas d’un accès aux réponses pédagogiques individuelles. Les progressions Développeur et Entreprise restent séparées.</p></section>
-      <section><h2>Prestataires et stockage</h2><p>Google Firebase intervient pour l’identité, les données synchronisées, les protections d’accès et les fonctions serveur. GitHub Pages distribue les fichiers du site. Stripe et les entités mentionnées lors du paiement gèrent les transactions et les informations nécessaires à la facturation. Les données de carte bancaire sont saisies dans l’interface Stripe.</p><p>Le navigateur conserve aussi des éléments de session, de progression ou de préférences nécessaires au fonctionnement. La liste exacte des traceurs, les régions de stockage, les transferts éventuels et les garanties contractuelles doivent être documentés avant lancement. Une fonction serveur localisée en Europe ne signifie pas que tous les prestataires traitent exclusivement en Europe.</p></section>
-      <section><h2>Conservation et suppression</h2><p>{config.retentionPolicy || 'Les durées de conservation par catégorie, les journaux techniques et les délais éventuels de sauvegarde restent à définir et à vérifier avant ouverture commerciale.'}</p><p>Le profil propose un export des données et une suppression du compte après confirmation d’identité. La suppression retire les données du compte prises en charge par le service ; un marqueur technique empêche les écritures tardives et des compteurs globaux sans identité subsistent. Les copies locales présentes sur d’autres appareils ne sont pas effacées à distance. Les pièces de facturation relèvent aussi des obligations propres du prestataire de paiement.</p></section>
-      <section><h2>Exercer ses droits</h2><p>Selon le traitement et la situation, tu peux demander l’accès, la rectification, l’effacement, la limitation, la portabilité ou t’opposer à certains usages. Contact : {config.privacyEmail || missing} Tu peux également adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p></section>
-    </>}
-    {path === '/terms' && <>
-      <section><h2>Deux environnements d’apprentissage</h2><p>MemStack Développeur propose des leçons techniques, des cartes de révision et des défis. MemStack Entreprise propose un parcours guidé sur les usages de l’IA au travail et un espace d’équipe. Un même compte peut utiliser les deux espaces avec des progressions distinctes. Les contenus pédagogiques et les cas fictifs ne remplacent pas les validations métier, juridiques ou de sécurité de ton organisation.</p><p>Un compte connecté et une connexion Internet sont nécessaires pour apprendre et synchroniser les acquis. Ne saisis pas de données confidentielles de clients ou de collègues dans les exercices.</p></section>
-      <section><h2>Les abonnements présentés</h2><p>Premium Développeur : 1,50 € TTC par mois ou 9,90 € TTC par an. Entreprise : 10 € TTC par membre actif et par mois, responsables compris. Un membre actif correspond à un accès activé dans l’organisation, même sans connexion pendant le mois. Une invitation en attente n’est pas comptée.</p><p>L’abonnement Entreprise comprend le parcours, les révisions et l’accès aux nouvelles leçons à leur publication. Il n’inclut pas l’abonnement Premium personnel. Les invitations acceptées et les retraits modifient automatiquement le nombre de places ; les ajustements sont portés sur la prochaine facture selon la configuration de facturation.</p></section>
-      <section><h2>Paiement et gestion de l’abonnement</h2><p>Stripe Managed Payments intervient comme marchand officiel pour les transactions prises en charge. Les conditions du vendeur et les informations de commande figurent dans le parcours de paiement. Le montant, la périodicité et les taxes applicables doivent y être vérifiés avant confirmation. Le retour sur MemStack ne suffit pas à activer l’accès : le paiement doit être confirmé par le serveur.</p><p>{config.managedPaymentsCustomerTermsUrl ? <a href={config.managedPaymentsCustomerTermsUrl}>Conditions client du marchand officiel</a> : 'Le lien exact vers les conditions client Managed Payments doit encore être validé avant l’ouverture des ventes.'}</p><p>Le profil et l’espace de facturation de l’organisation donnent accès à la gestion de l’abonnement. Les conditions de renouvellement, de résiliation, de rétractation, de remboursement et de médiation restent à compléter et à vérifier avec les règles du marchand officiel. Aucun abandon automatique du droit de rétractation n’est présumé ici.</p><p>Médiation applicable : {config.consumerMediator || missing}</p></section>
-    </>}
-    {path === '/enterprise-data' && <>
-      <section><h2>Ce que voit l’organisation</h2><p>Les responsables gèrent les membres et les invitations et consultent des compteurs d’activité. Ils ne lisent pas les réponses pédagogiques individuelles. Le classement de régularité est limité à l’organisation ; il ne constitue pas une mesure de performance professionnelle.</p><p>La sortie d’une organisation retire les droits d’accès concernés. Elle ne signifie pas automatiquement que toutes les données historiques sont supprimées. L’export et la suppression du compte incluent les données Entreprise prises en charge par ces opérations.</p></section>
-      <section><h2>Avant de déployer auprès des collaborateurs</h2><p>L’organisation doit informer ses membres de la finalité de la formation, des informations visibles par les responsables et du classement interne. Les rôles respectifs de l’organisation, de l’éditeur et des prestataires doivent être déterminés pour chaque traitement.</p><p>L’annexe de traitement des données reste à finaliser : instructions documentées, catégories de données, sécurité, sous-traitants ultérieurs, transferts, demandes de droits, incidents, conservation et restitution ou suppression en fin de contrat. Cette page décrit le produit ; elle ne vaut pas à elle seule accord de sous-traitance signé.</p></section>
-    </>}
-    {(path === '/privacy' || path === '/enterprise-data') && <section><h2>Reprendre une mission Entreprise</h2><p>Le bouton « Enregistrer ma reprise » sauvegarde dans Firebase l’étape, les choix de l’exercice et le texte de ton brouillon pour cette mission et cette organisation. Cette sauvegarde est volontaire, distincte du retour IA ; elle ne transmet rien à Mistral et ne termine pas la mission. Utilise uniquement les informations fictives de l’exercice.</p><p>La reprise est accessible uniquement à ton compte, y compris sur un autre appareil après connexion. Les responsables de l’organisation ne lisent pas ces brouillons. Une reprise reste disponible pendant trente jours après son dernier enregistrement ; l’expiration de cette disponibilité ne garantit pas un effacement physique automatique à cette date. Tu peux effacer son texte en recommençant la mission ; terminer la mission efface aussi la reprise. Ces données sont incluses dans l’export et la suppression du compte.</p></section>}
-    {(path === '/privacy' || path === '/enterprise-data') && <section><h2>Le retour IA des ateliers</h2><p>Dans les ateliers Entreprise, cliquer sur « Obtenir un retour IA » transmet le cas fictif et ta réponse à Mistral, par l’intermédiaire du serveur MemStack. L’identité du compte, son adresse email et son historique ne sont pas ajoutés à cet envoi. Utilise uniquement les informations fictives de l’exercice, sans données confidentielles de clients ou de collègues.</p><p>Le serveur conserve une empreinte de la réponse, le retour pédagogique et les informations techniques nécessaires pour limiter les appels et retrouver un retour existant. Il ne conserve pas le texte brut de la réponse dans ce service. Les retours sont isolés dans ton espace d’organisation et inclus dans l’export et la suppression de ton compte ; les responsables ne les lisent pas. Les conditions de traitement et de conservation du fournisseur restent à documenter dans le dossier de lancement.</p><p>Le retour IA aide à progresser. Il ne constitue pas une évaluation professionnelle, ne modifie pas le classement et peut être imparfait. L’exemple de l’atelier reste consultable.</p></section>}
+    <p className="legal-eyebrow">MEMSTACK · VERSION LOCALE</p>
+    <h1>{legalTitles[path]}</h1>
+    {!legalConfig.approved && <aside className="legal-draft">Document en préparation. L’éditeur doit encore vérifier et compléter ces informations avant publication.</aside>}
+    {path === '/legal' && <Publisher />}
+    {path === '/privacy' && <Privacy />}
+    {path === '/terms' && <Terms />}
     <LegalLinks />
   </main>
 }

@@ -1,5 +1,7 @@
 # Feuille de route
 
+> Archive de la version connectée. Consulter [le produit actuel](PRODUCT.md) et [le plan de migration](MIGRATION_LOCALE.md) pour les décisions en vigueur.
+
 État du **17 octobre 2026**. [PRODUCT.md](PRODUCT.md) décrit le fonctionnement actuel ; [VISION.md](VISION.md) conserve les propositions initiales. Les décisions et le code actuels remplacent les anciennes mentions d’accès exclusivement Google, de découverte illimitée, de verdict IA obligatoire ou de classement hors périmètre.
 
 ## Implémenté
