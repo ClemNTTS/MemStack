@@ -1,6 +1,14 @@
 # État de la migration locale
 
-Ce relevé concerne la branche `codex/local-first`. [Le plan détaillé](MIGRATION_LOCALE.md) suit les travaux et les conditions de bascule. Le contenu de cette branche ne décrit pas les paramètres actuels du site publié.
+Le [plan de migration](MIGRATION_LOCALE.md) détaille les conditions de publication et les opérations de clôture encore ouvertes.
+
+## Publication du 19 décembre 2026
+
+Le commit `39fa869` a été [publié sur GitHub Pages](https://github.com/ClemNTTS/MemStack/actions/runs/50535209871) après accord du propriétaire. La [vérification GitHub](https://github.com/ClemNTTS/MemStack/actions/runs/50535191492) a réussi. Les 138 tests et les builds normal et de secours passent en local.
+
+Sur [memstack.fr](https://memstack.fr/), le navigateur affiche la première leçon, la page de sauvegarde autonome et « Disponible hors ligne » dans le profil. Les 53 ressources du manifeste ont été téléchargées et comparées à leurs empreintes, toutes concordantes (4 526 964 octets). La restauration est testée automatiquement avec des bases simulées. La sélection du fichier fictif a expiré en prévisualisation. La restauration manuelle sur le domaine final et le retour arrière complet restent à valider.
+
+Le propriétaire confirme que les anciens comptes servaient uniquement aux tests et qu’aucune progression ne doit être récupérée. Les services Firebase et la facturation n’ont pas été modifiés. Les mentions légales restent signalées comme provisoires.
 
 ## Repères vérifiables
 
@@ -13,7 +21,7 @@ Ce relevé concerne la branche `codex/local-first`. [Le plan détaillé](MIGRATI
 
 Les [règles produit](PRODUCT.md) décrivent l’usage. L’[architecture](ARCHITECTURE.md) décrit les transactions, le format des sauvegardes et la génération du cache.
 
-## Vérifications à reproduire avant diffusion
+## Vérifications à reproduire à chaque version
 
 - Partir d’une installation propre avec Node.js 24 ou ultérieur. Exécuter `npm ci`, `npm test`, `npm run build` puis `npm run preview`. Conserver les résultats du commit réellement testé.
 - Sur une origine vierge, terminer deux leçons le même jour. Recharger pendant une leçon et pendant un défi. Vérifier les échéances, les XP et la reprise des brouillons.

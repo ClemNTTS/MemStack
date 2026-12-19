@@ -132,6 +132,8 @@ Le 19 décembre 2026, le propriétaire a confirmé le test sur téléphone, l’
 
 ### Suivi
 
+La [mise en ligne du commit `39fa869`](STATUS.md) a réussi. Les cases regroupant plusieurs contrôles restent ouvertes jusqu’à leur validation complète.
+
 - [ ] Tester la nouvelle version sur une origine de prévisualisation avec des données fictives. Vérifier la restauration, les anciens liens, la navigation clavier et mobile, les migrations et le retour arrière. Lancer `npm test` et `npm run build` à chaque lot. Tant que le serveur évolue, conserver les tests Functions et émulateurs applicables.
 - [x] Avant bascule, garantir l'accès à l'ancien export jusqu'à la date annoncée. Si les deux versions coexistent, définir une date de fin des écritures distantes et proposer un dernier export. Expliquer qu'une progression locale ne remonte plus dans le cloud.
 - [ ] Après accord explicite du propriétaire, publier la version locale. Vérifier la restauration sur le domaine final et conserver une possibilité de retour arrière compatible avec les sauvegardes locales.
