@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { assetHref, routeFromLocation, routeHref } from '../navigation/urls.ts'
+import { assetHref, isLegacyRoute, routeFromLocation, routeHref } from '../navigation/urls.ts'
+
+test('old account, team and billing links open the transition page only', () => {
+  for (const hash of ['#/login?next=/profile', '#/enterprise/team', '#/invite/sample', '#/admin/ai',
+    '#/business', '#/enterprise-data', '#/reports', '#/ranking', '#/premium?success=true', '#/subscription']) {
+    assert.equal(isLegacyRoute(routeFromLocation({ hash, pathname: '/', search: '' }, '/', true)), true, hash)
+  }
+  for (const path of ['/', '/profile', '/today?start=cards', '/courses', '/challenges', '/enterprise-other']) {
+    assert.equal(isLegacyRoute(path), false, path)
+  }
+})
 
 test('Pages links preserve the repository base and session intent', () => {
   assert.equal(routeHref('/today?start=cards', '/MemStack/'), '/MemStack/#/today?start=cards')

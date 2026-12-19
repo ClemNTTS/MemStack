@@ -1,9 +1,12 @@
 name: Deploy MemStack to Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Après accord du propriétaire et vérification des exports, saisir PUBLIER"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLIER'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

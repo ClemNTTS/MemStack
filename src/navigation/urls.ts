@@ -1,3 +1,7 @@
+export function isLegacyRoute(route: string) {
+  return /^\/(login|account|premium|business|enterprise|enterprise-data|reports|admin|ranking|invite|subscription)(\/|\?|$)/.test(route)
+}
+
 export function routeHref(path: string, base: string, hashRoutes = base !== '/') {
   return hashRoutes ? `${base}#${path}` : path
 }

@@ -23,9 +23,9 @@ function summary(profile: LocalProfile) {
   ].join(' · ')
 }
 
-type Props = { uid?: string, profile?: LocalProfile, onChange?: () => Promise<void> }
+type Props = { uid?: string, profile?: LocalProfile, onChange?: () => Promise<void>, exportOnly?: boolean }
 
-export default function LocalBackups({ uid, profile, onChange }: Props) {
+export default function LocalBackups({ uid, profile, onChange, exportOnly }: Props) {
   const [current, setCurrent] = useState<Snapshot | null>()
   const [preview, setPreview] = useState<Preview>()
   const [message, setMessage] = useState('')
@@ -65,7 +65,7 @@ export default function LocalBackups({ uid, profile, onChange }: Props) {
     link.download = 'memstack-local-' + date.slice(0, 10) + '.json'
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 10000)
-    setCurrent(await localDatabase().markExported(current.revision, date))
+    if (!exportOnly) setCurrent(await localDatabase().markExported(current.revision, date))
     setMessage('Téléchargement demandé. Vérifie le fichier avant de remplacer ou d’effacer tes données.')
   }
 
@@ -88,10 +88,10 @@ export default function LocalBackups({ uid, profile, onChange }: Props) {
     {current && <>
       <strong>{summary(current.profile)}</strong>
       {current.lastExport && <p>Dernier export demandé le {new Date(current.lastExport).toLocaleString('fr-FR')}</p>}
-      {needsExport && <p>Pense à exporter cette copie avant de la remplacer.</p>}
+      {needsExport && !exportOnly && <p>Pense à exporter cette copie avant de la remplacer.</p>}
       <button disabled={busy} onClick={() => void run(download)}>Exporter ma copie JSON</button>
     </>}
-    {current !== undefined && !reset && <fieldset disabled={busy}>
+    {!exportOnly && current !== undefined && !reset && <fieldset disabled={busy}>
       <legend>Préparer un import</legend>
       <label>Export de compte ou sauvegarde locale
         <input type="file" accept=".json,application/json" onChange={event => {
@@ -124,7 +124,7 @@ export default function LocalBackups({ uid, profile, onChange }: Props) {
         <button onClick={() => setPreview(undefined)}>Annuler</button>
       </div>}
     </fieldset>}
-    {current && !preview && <fieldset disabled={busy || needsExport}>
+    {!exportOnly && current && !preview && <fieldset disabled={busy || needsExport}>
       <legend>Réinitialisation après export</legend>
       {!reset ? <button onClick={() => setReset(true)}>Réinitialiser la copie locale</button> : <>
         <p>Effacer définitivement cette copie du navigateur ? Les fichiers déjà téléchargés restent intacts.</p>

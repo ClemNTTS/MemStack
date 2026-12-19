@@ -6,12 +6,21 @@
     <title>Sauvegarde locale · MemStack</title>
   </head>
   <body style="background:#f7f3ed">
-    <main id="root"></main>
+    <main>
+      <header style="max-width:42rem;margin:auto;font:1rem/1.5 system-ui;color:#203334">
+        <h1>Sauvegarde locale</h1>
+        <p>Cette page fonctionne indépendamment de l’atelier. Elle lit uniquement ce navigateur et les fichiers que tu choisis. Aucun changement ne sera envoyé à ton ancien compte.</p>
+        <a id="workshop" href="./" hidden>Ouvrir l’atelier</a>
+      </header>
+      <div id="root"></div>
+    </main>
     <script type="module">
       import { createElement } from 'react'
       import { createRoot } from 'react-dom/client'
       import LocalBackups from './src/components/LocalBackups.tsx'
-      createRoot(document.getElementById('root')).render(createElement(LocalBackups))
+      const recovery = import.meta.env.MODE === 'recovery'
+      document.getElementById('workshop').hidden = recovery
+      createRoot(document.getElementById('root')).render(createElement(LocalBackups, { exportOnly: recovery }))
     </script>
   </body>
 </html>

@@ -53,7 +53,7 @@ Le worker sert les fichiers connus depuis Cache Storage. Les liens externes rest
 
 ### Retrait du worker en cas de retour arrière
 
-Après autorisation explicite de publication, préparer une version qui n’enregistre plus de service worker et servir `scripts/retire-worker.js` sous le nom `sw.js`, à la même adresse et sans mise en cache HTTP de ce fichier. Lors de son activation, ce worker retire uniquement les caches MemStack de son périmètre et se désinscrit. Il ne modifie pas IndexedDB. Fermer tous les onglets et rouvrir le site en ligne. Vérifier la désinscription et la conservation des données. Garder le fichier disponible pour les appareils qui se reconnecteront plus tard.
+La commande `npm run build:recovery` produit une page d’export indépendante sans enregistrement de worker dans `dist-recovery/`. Après autorisation explicite de publication, servir `scripts/retire-worker.js` sous le nom `sw.js`, à la même adresse et sans mise en cache HTTP de ce fichier. Lors de son activation, ce worker retire uniquement les caches MemStack de son périmètre et se désinscrit. Il ne modifie pas IndexedDB. Fermer tous les onglets et rouvrir le site en ligne. Vérifier la désinscription et la conservation des données. Garder le fichier disponible pour les appareils qui se reconnecteront plus tard.
 
 ## Maintenance de la version connectée
 

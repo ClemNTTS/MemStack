@@ -36,4 +36,4 @@ Un navigateur partagé donne accès au même profil local. Un changement de port
 - [Catalogue](docs/CURRICULUM.md), [rédaction des leçons](docs/content/WORKFLOW.md) et [défis](docs/content/CHALLENGES.md)
 - [État de la migration](docs/STATUS.md) et [plan de transition](docs/MIGRATION_LOCALE.md)
 
-Cette branche prépare la version locale. Sa construction ne publie rien et ne change aucun service de la version connectée.
+La publication sur GitHub Pages est manuelle depuis `main`. Le workflow Verify teste les changements sans publication. La page `/migration.html` permet de gérer les sauvegardes sans ouvrir l’atelier. Voir [le lot 6](docs/MIGRATION_LOCALE.md) pour le retour arrière.

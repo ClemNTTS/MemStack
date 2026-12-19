@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:recovery": "tsc -b && vite build --mode recovery",
     "preview": "vite preview",
     "test": "tsc -p tsconfig.test.json && node --test \"src/**/*.test.ts\""
   },

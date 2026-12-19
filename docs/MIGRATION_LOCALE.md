@@ -1,10 +1,10 @@
 # MemStack gratuit et local
 
-Suivi au 19 décembre 2026. La branche locale `codex/local-first` part de `main` à `6da3174`. La référence locale `archive/pre-local-6da3174` conserve le code de départ. Le dernier workflow Pages réussi consulté correspond à ce commit. Les changements de migration ne sont pas déployés.
+Suivi au 19 décembre 2026. La branche locale `codex/local-first` part de `main` à `6da3174`. La référence locale `archive/pre-local-6da3174` conserve le code de départ. Le dernier workflow Pages réussi consulté correspond à ce commit. Le lot 6 décrit la mise en ligne séparée de la fermeture des services.
 
 ## Essayer la sauvegarde
 
-1. Lancer `npm ci` puis `npm run dev`. Ouvrir [la page locale](http://127.0.0.1:3000/migration.html). Cette entrée Vite de développement fonctionne sans initialiser Firebase. Dans l’application locale, ouvrir « Mon profil » puis « Mes données ».
+1. Lancer `npm ci` puis `npm run dev`. Ouvrir [la page locale](http://127.0.0.1:3000/migration.html). Cette page autonome est aussi incluse dans le build de production. Dans l’application locale, ouvrir « Mon profil » puis « Mes données ».
 2. Pour une répétition, utiliser [l’export fictif](../tests/fixtures/local-migration.json) sur une origine réservée aux essais. L’aperçu doit afficher une leçon, une carte, une réponse, un brouillon et 25 XP. Le document d’abonnement fictif est ignoré.
 3. Enregistrer la copie, recharger, exporter le JSON puis le rouvrir dans un second profil de navigateur. Comparer les compteurs, le parcours et l’objectif de trois leçons. Le bouton d’export déclenche un téléchargement. Seule la réouverture du fichier confirme sa présence et sa lisibilité.
 4. Pour une migration personnelle, utiliser « Exporter mes données » dans le profil connecté. Conserver le fichier complet à part et en privé. Il peut contenir des données d’identité et d’organisation. Ouvrir le fichier depuis la page locale, vérifier l’aperçu et les avertissements, puis créer une sauvegarde locale filtrée. Les réponses libres peuvent elles-mêmes contenir des informations personnelles. Les fichiers JSON ne sont pas chiffrés.
@@ -121,8 +121,19 @@ La branche locale de maintenance `codex/cloud-maintenance` conserve le serveur, 
 
 ## Lot 6 — Basculer puis arrêter les services
 
+Le 19 décembre 2026, le propriétaire a confirmé le test sur téléphone, l’absence de progression à récupérer sur les anciens comptes de test et la publication sur memstack.fr. Le calendrier de notification proposé pour des utilisateurs actifs ne s’applique donc pas à cette bascule. Aucun arrêt de service, changement de facturation ou effacement n’a été autorisé. L’ancien site reste reproductible depuis le commit `6da3174`. Sa remise en ligne nécessiterait de vérifier séparément ses paramètres et autorisations.
+
+### Publication et contrôle
+
+- Vérifier les tests, les deux builds et la destination GitHub Pages. Le workflow Pages se lance manuellement sur `main` avec la confirmation `PUBLIER` après accord. Le workflow Verify reste automatique.
+- Vérifier l’accueil, le profil, la disponibilité hors ligne et `/migration.html` sur le domaine final. Pour contrôler un import, utiliser un profil de navigateur vierge avec le fichier fictif, jamais une progression existante. Les sauvegardes et nouvelles activités restent dans ce navigateur.
+- La commande `npm run build:recovery` produit séparément `dist-recovery/`. Vérifier avec `npm run preview -- --outDir dist-recovery` sur la même origine de test. L’accueil de secours propose uniquement l’export local et le script `sw.js` retire le cache applicatif. Fermer puis rouvrir les onglets en ligne pour laisser le navigateur récupérer le nouveau worker. Ne jamais effacer les données du site.
+- En cas d’incident, privilégier la dernière version locale compatible avec la base existante. Si l’atelier doit rester indisponible, publier uniquement après accord le contenu de `dist-recovery/` sur la même origine. Le workflow Pages normal ne publie que `dist/`. Vérifier l’export puis rétablir un build compatible après accord.
+
+### Suivi
+
 - [ ] Tester la nouvelle version sur une origine de prévisualisation avec des données fictives. Vérifier la restauration, les anciens liens, la navigation clavier et mobile, les migrations et le retour arrière. Lancer `npm test` et `npm run build` à chaque lot. Tant que le serveur évolue, conserver les tests Functions et émulateurs applicables.
-- [ ] Avant bascule, garantir l'accès à l'ancien export jusqu'à la date annoncée. Si les deux versions coexistent, définir une date de fin des écritures distantes et proposer un dernier export. Expliquer qu'une progression locale ne remonte plus dans le cloud.
+- [x] Avant bascule, garantir l'accès à l'ancien export jusqu'à la date annoncée. Si les deux versions coexistent, définir une date de fin des écritures distantes et proposer un dernier export. Expliquer qu'une progression locale ne remonte plus dans le cloud.
 - [ ] Après accord explicite du propriétaire, publier la version locale. Vérifier la restauration sur le domaine final et conserver une possibilité de retour arrière compatible avec les sauvegardes locales.
 - [ ] Après la période de migration, traiter les abonnements éventuels, clôturer les opérations de compte et vérifier les obligations de conservation. Avec autorisation distincte, retirer les services déployés, tâches, webhooks, secrets, accès et ressources facturables devenus inutiles. Vérifier la facturation réelle. Retirer ensuite les derniers fichiers backend et de configuration inutilisés du dépôt actif.
 - [ ] Décider séparément de la suppression définitive du projet Firebase. Elle n'est pas nécessaire au fonctionnement local. Ne la lancer qu'après validation des sauvegardes, des dépendances du projet et accord explicite.

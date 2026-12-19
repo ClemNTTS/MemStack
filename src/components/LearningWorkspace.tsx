@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react'
 import { House, BookOpen, RotateCcw, Zap, Library } from 'lucide-react'
 import LandingPage from './LandingPage'
 import TransitionPage from './TransitionPage'
+import { isLegacyRoute } from '../navigation/urls'
 import LegalPage, { legalPaths, legalTitles } from '../legal/LegalPage'
 import TodaySession from './TodaySession'
 import Dashboard from './Dashboard'
@@ -29,7 +30,7 @@ export function Pages({ initialRoute }: { initialRoute?: string } = {}) {
   const [route, setRoute] = useState(() => initialRoute ?? currentRoute())
   const [navigation, setNavigation] = useState(0)
   const path = route.split('?')[0].replace(/\/+$/, '') || '/'
-  const transition = /^\/(login|account|premium|business|enterprise|enterprise-data|reports|admin|ranking|invite|subscription)(\/|$)/.test(path)
+  const transition = isLegacyRoute(path)
   const start = new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?') + 1) : '').get('start')
   const initialAction = start === 'lesson' || start === 'cards' ? start : undefined
   const { activeCourseId } = useLearningPreference()

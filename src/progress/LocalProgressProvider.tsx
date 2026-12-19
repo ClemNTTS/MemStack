@@ -28,6 +28,7 @@ export function LocalProgressProvider({ children }: { children: ReactNode }) {
       <h1>Impossible d’ouvrir ta progression</h1>
       <p role="alert">Vérifie que ce navigateur autorise le stockage du site et ferme les autres onglets MemStack. Garde tes données de site intactes pour ne pas perdre ta progression.</p>
       <button className="catalog-button" onClick={() => setRetry(n => n + 1)}>Réessayer</button>
+      <p><a href={import.meta.env.BASE_URL + 'migration.html'}>Ouvrir l’outil de sauvegarde</a></p>
     </section> : <p role="status">Ouverture de ton atelier…</p>}
   </main>
 
