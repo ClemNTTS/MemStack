@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useProgress } from '../progress/ProgressProvider'
 import { deleteOwnAccount, exportOwnAccount } from '../firebase/accountLifecycle'
+import { localAccountData as exportDeviceData } from '../progress/deviceData'
+
+const LocalBackups = lazy(() => import('./LocalBackups'))
 
 function localAccountData(uid: string) {
   const data: Record<string, string> = {}
@@ -17,6 +20,7 @@ function localAccountData(uid: string) {
 export default function AccountDataControls() {
   const { user, online } = useProgress()
   const [confirmation, setConfirmation] = useState('')
+  const [showLocal, setShowLocal] = useState(false)
   const [password,setPassword] = useState('')
   const passwordAccount = user?.providerData.some(provider=>provider.providerId==='password')
   const [busy, setBusy] = useState('')
@@ -32,7 +36,7 @@ export default function AccountDataControls() {
     try {
       const server = await exportOwnAccount(uid)
       if (currentUid.current !== uid) return
-      const output = { server, localDeviceData: localAccountData(uid) }
+      const output = { server, localDeviceData: exportDeviceData(uid, localStorage, sessionStorage) }
       const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' }))
       const link = document.createElement('a')
       link.href = url; link.download = `memstack-export-${new Date().toISOString().slice(0, 10)}.json`
@@ -56,6 +60,10 @@ export default function AccountDataControls() {
     <h2 id="account-data-title">Tes données et ton compte</h2>
     <p>Télécharge ta progression, tes préférences, tes tentatives et leurs retours, tes signalements, tes reprises Entreprise enregistrées dans le cloud et les brouillons de cet appareil. Les autres brouillons conservés localement sur un autre appareil restent sur cet appareil.</p>
     <button className="catalog-button secondary" type="button" disabled={Boolean(busy) || !online} onClick={() => { void exportData() }}>{busy === 'export' ? 'Export en cours…' : 'Exporter mes données'}</button>
+    <details onToggle={event => setShowLocal(event.currentTarget.open)}>
+      <summary>Préparer ma sauvegarde locale</summary>
+      {showLocal && user && <Suspense fallback={<p>Chargement…</p>}><LocalBackups key={user.uid} uid={user.uid} /></Suspense>}
+    </details>
     <details><summary>Supprimer mon compte</summary>
       <p>Cette suppression est définitive : progression, préférences, tentatives, analyses et signalements seront effacés, ainsi que ton compte MemStack. Ton compte Google reste intact. Exporte tes données avant de continuer.</p>
       <p className="dashboard-note">Un marqueur technique de suppression et des compteurs globaux sans identité sont conservés pour empêcher les écritures tardives et préserver les limites du service. Les journaux d’accès sont anonymisés pour ce compte.</p>

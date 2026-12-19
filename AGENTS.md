@@ -1,5 +1,9 @@
 # Repository Guidelines
 
+## Local migration
+
+Follow `docs/MIGRATION_LOCALE.md` for the staged move to free, local-only Development learning. During phases 0 and 1, keep backup tooling independent of Firebase and separate from authenticated learning. Validate old and new formats before any replacement, never merge accounts implicitly, and use only synthetic fixtures in Git. The local backup page does not enable guest learning. Existing server, access and billing rules remain in force until the corresponding cutover. Removing cloud resources and deploying require separate owner authorization.
+
 ## Project Structure & Module Organization
 
 MemStack is a React, TypeScript, and Vite app. `src/main.tsx` mounts the app, `src/App.tsx` selects public pages or the authenticated Development/Enterprise workspace, and `src/index.css` holds global styles. Put reusable UI in `src/components/`, static lesson content in `src/data/`, lesson flow logic in `src/lesson/`, and shared types in `src/types/`. `public/` contains assets copied unchanged into the build. `docs/PRODUCT.md` describes the product; `docs/ARCHITECTURE.md` describes the implemented architecture and configuration boundaries.

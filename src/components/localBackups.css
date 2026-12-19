@@ -1,0 +1,49 @@
+.local-backups {
+  max-width: 42rem;
+  margin: 1rem auto;
+  color: #203334;
+  background: #fff;
+  border: 1px solid #ccdcd5;
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  line-height: 1.5;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.local-backups fieldset {
+  min-width: 0;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-top: 1px solid #ccdcd5;
+}
+
+.local-backups legend {
+  font-weight: bold;
+  padding-right: 1rem;
+}
+
+.local-backups button,
+.local-backups input {
+  display: block;
+  max-width: 100%;
+  margin: 0.6rem 0;
+  padding: 0.65rem;
+  box-sizing: border-box;
+  background: #edf6f1;
+  border: 1px solid #7da896;
+  border-radius: 0.6rem;
+  color: #164b3d;
+  font: inherit;
+  cursor: pointer;
+}
+
+.local-backups button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.local-backups [role="alert"] {
+  color: #9c2828;
+}

@@ -1,0 +1,55 @@
+{
+  "server": {
+    "version": 1,
+    "account": {
+      "uid": "sample-user",
+      "email": "sample@example.invalid"
+    },
+    "enterprise": {
+      "private": "omitted"
+    },
+    "documents": [
+      {
+        "path": "/lessons/docker-images-containers",
+        "data": {
+          "completedAt": "2026-10-10T09:00:00.000Z"
+        }
+      },
+      {
+        "path": "/cards/docker-image-vs-container",
+        "data": {
+          "cardId": "docker-image-vs-container",
+          "intervalDays": 1,
+          "lastReviewedAt": "2026-10-10T09:01:00.000Z",
+          "dueAt": "2026-10-11T09:01:00.000Z"
+        }
+      },
+      {
+        "path": "/reviews/example",
+        "data": {
+          "cardId": "docker-image-vs-container",
+          "reviewedAt": "2026-10-10T09:01:00.000Z",
+          "rating": "recalled",
+          "kind": "new"
+        }
+      },
+      {
+        "path": "/settings/learning",
+        "data": {
+          "version": 1,
+          "activeCourseId": "docker-basics",
+          "dailyLessonGoal": 3
+        }
+      },
+      {
+        "path": "/subscriptions/private",
+        "data": {
+          "secret": "omitted"
+        }
+      }
+    ]
+  },
+  "localDeviceData": {
+    "memstack.lesson-draft.v1.sample-user.docker-images-containers": "{\"version\":1,\"history\":[{\"id\":\"intro\"}]}"
+  }
+}

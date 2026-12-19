@@ -1,5 +1,7 @@
 # MemStack
 
+La [migration vers MemStack gratuit et local](docs/MIGRATION_LOCALE.md) est en cours. Les premières étapes préparent une copie personnelle dans IndexedDB. Pour essayer l’import sans compte, lancer `npm run dev` puis ouvrir [la page de migration locale](http://127.0.0.1:3000/migration.html). L’apprentissage reste connecté pendant cette transition.
+
 MemStack aide à consolider des connaissances par des leçons courtes et la répétition espacée. Deux espaces partagent le même compte : **Développement**, pour les connaissances techniques, et **Entreprise**, pour apprendre à travailler avec l’IA en équipe. Leurs contenus, progressions, droits et classements sont séparés.
 
 État documentaire : **17 octobre 2026**. Le code et les recettes citées ci-dessous décrivent ce qui est implémenté ou vérifié ; ils ne prouvent pas une ouverture commerciale LIVE.

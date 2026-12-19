@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sauvegarde locale · MemStack</title>
+  </head>
+  <body style="background:#f7f3ed">
+    <main id="root"></main>
+    <script type="module">
+      import { createElement } from 'react'
+      import { createRoot } from 'react-dom/client'
+      import LocalBackups from './src/components/LocalBackups.tsx'
+      createRoot(document.getElementById('root')).render(createElement(LocalBackups))
+    </script>
+  </body>
+</html>
